@@ -10,7 +10,27 @@ jobs:
       - uses: actions/checkout@v7
 
       # Installs the toolchain from rust-toolchain.toml
+      # (the "default" profile includes rustfmt and clippy)
       - uses: actions-rust-lang/setup-rust-toolchain@v2
+
+      - name: Check formatting
+        run: cargo fmt --all --check
 
       - name: Run cargo check
         run: cargo check
+
+      - name: Run clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+  audit:
+    name: Security audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: Run cargo audit
+        run: cargo audit
